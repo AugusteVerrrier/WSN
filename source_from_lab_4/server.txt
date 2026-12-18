@@ -1,0 +1,84 @@
+#include "contiki.h"
+#include <stdio.h>
+#include <string.h>
+
+#include "dev/leds.h"
+#include "dev/serial-line.h"
+#include "net/routing/routing.h"
+#include "net/netstack.h"
+#include "net/ipv6/simple-udp.h"
+#include "net/ipv6/uiplib.h"
+
+#define UDP_CLIENT_PORT 8765
+#define UDP_SERVER_PORT 5678
+#define MY_MESSAGE      "Server received package"
+
+static struct simple_udp_connection udp_conn;
+static uip_ipaddr_t last_client_addr;
+static uint8_t has_client = 0;
+
+/* Process Declaration */
+PROCESS(udp_server_process, "UDP Server Process");
+AUTOSTART_PROCESSES(&udp_server_process);
+
+/*---------------------------------------------------------------------------*/
+/* UDP Receive Callback                                                      */
+/*---------------------------------------------------------------------------*/
+static void udp_rx_callback(struct simple_udp_connection *c,
+                            const uip_ipaddr_t *sender_addr,
+                            uint16_t sender_port,
+                            const uip_ipaddr_t *receiver_addr,
+                            uint16_t receiver_port,
+                            const uint8_t *data,
+                            uint16_t datalen)
+{
+  /* Save client IPv6 address for downlink commands */
+  uip_ipaddr_copy(&last_client_addr, sender_addr);
+  has_client = 1;
+
+  printf("Received packet from: ");
+  uiplib_ipaddr_print(sender_addr);
+  printf(", Data: %.*s\r\n", datalen, (char *)data);
+
+  printf("Sending response...\r\n");
+  simple_udp_sendto(&udp_conn, MY_MESSAGE, sizeof(MY_MESSAGE), sender_addr);
+}
+
+/*---------------------------------------------------------------------------*/
+/* Main Server Process (RPL Root & Serial Command Dispatcher)                */
+/*---------------------------------------------------------------------------*/
+PROCESS_THREAD(udp_server_process, ev, data)
+{
+  static char buff[64];
+
+  PROCESS_BEGIN();
+
+  serial_line_init();
+
+  printf("Hello, Welcome to Contiki-NG SERVER!\r\n");
+  printf("Commands: LR or LG (LEDs toggle) | ST or SH (Sensor measurements)\r\n");
+  printf("Optional: Add period in seconds at the end (e.g., ST5, LR2)\r\n");
+
+  /* Initialize RPL DAG Root */
+  NETSTACK_ROUTING.root_start();
+
+  /* Register UDP Socket Connection */
+  simple_udp_register(&udp_conn, UDP_SERVER_PORT, NULL,
+                      UDP_CLIENT_PORT, udp_rx_callback);
+
+  while(1) {
+    /* Wait for serial line command input */
+    PROCESS_WAIT_EVENT_UNTIL(ev == serial_line_event_message && data != NULL);
+
+    snprintf(buff, sizeof(buff), "%s", (char *)data);
+
+    if(has_client) {
+      simple_udp_sendto(&udp_conn, buff, strlen(buff) + 1, &last_client_addr);
+      printf("Sent command to client: %s\r\n", buff);
+    } else {
+      printf("No client known yet (waiting for first packet from client)...\r\n");
+    }
+  }
+
+  PROCESS_END();
+}
