@@ -76,17 +76,9 @@ raw distance -> filter -> features -> node state machine -> gateway fusion -> co
 | Item | Qty | Notes |
 |---|---|---|
 | Cookie node (EFR32MG12, CEI-UPM) | 3 | 1 border router, 1+ distance node, 1 siren node |
-| Distance sensor | 1 for 1 sensing node | **VL53L5CX-SATEL** (Time-of-Flight, I2C) |
-| Giroscope | 1 for 1 sensing node | we need the datasheet of the board |
-| Buzzer or LED | 1 | Siren actuator, driven from a GPIO |
+| Distance sensor | 1 | **VL53L5CX-SATEL** (Time-of-Flight, I2C) |
+| Giroscope | 1 | we need the datasheet of the board |
+| Buzzer | 1 | Siren actuator, driven from a GPIO |
 | Host | 1 | PC (Ubuntu) or Raspberry Pi running Mosquitto and the gateway |
 | USB cables | | Border router to host, flashing, serial console | 
-| Host | 1 | PC (Ubuntu) or Raspberry Pi running Mosquitto and the gateway |
-
-## Sensors and actuators:
-
-- giroscope from cookie node
-- tof sensor:  fto mesure distance in a corridor --> detection of an intruder
-- buzzer simulating an alarm
-
 
