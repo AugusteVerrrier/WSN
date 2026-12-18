@@ -82,3 +82,12 @@ raw distance -> filter -> features -> node state machine -> gateway fusion -> co
 | Host | 1 | PC (Ubuntu) or Raspberry Pi running Mosquitto and the gateway |
 | USB cables | | Border router to host, flashing, serial console | 
 
+<img width="778" height="920" alt="image" src="https://github.com/user-attachments/assets/9fc4d505-62f8-4670-8a5d-0e4dbc599c23" />
+
+## Debug cases
+### Steps for running the interraction between the border router and the mqtt node 
+- open a 1st terminal in contiki-ng/tools/serial-io: run `sudo ./tunslip6 -s /dev/ttyUSB0 -B115200 fd00::1/64` then keep it running
+- open a 2nd terminal anywhere : `mosquitto_sub -h localhost -t "cookie/sensor"` then wait for the incomming sensor data
+
+--> It might be usefull to check `mosquitto -v` and if it dosen't work do `sudo service mosquitto stop`
+--> the border router must be connected to the tty/USB0 (usb - c to computer), the mqtt connected to the other board 
