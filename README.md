@@ -57,4 +57,27 @@ raw distance -> filter -> features -> node state machine -> gateway fusion -> co
  
 ---
 
-<img width="1462" height="637" alt="image" src="https://github.com/user-attachments/assets/216486cd-58ff-4ed7-b0d3-0e8f5d834049" />
+<img width="1462" height="637" alt="image" src="https://github.com/user-attachments/assets/216486cd-58ff-4ed7-b0d3-0e8f5d834049" />   
+
+### Life of one alarm
+ 
+1. An object enters the sensor field. Several consecutive filtered samples deviate from the baseline.
+2. The node state machine moves `IDLE -> CANDIDATE -> CONFIRMED` and sets an event flag.
+3. `process_poll()` wakes the MQTT process, which publishes the event with QoS 1.
+4. The frame travels over RPL to the border router, then through the SLIP tunnel to Mosquitto.
+5. The broker acknowledges (PUBACK) and forwards to the gateway, subscribed to `home/#`.
+6. The gateway updates the threat score according to the mode and context.
+7. If the score reaches the alarm threshold (and no disarm happens during the entry delay), the gateway publishes `siren=on,60` and sends a Telegram message.
+8. The siren node receives the command and activates the buzzer.
+
+ 
+## 3. Hardware
+ 
+| Item | Qty | Notes |
+|---|---|---|
+| Cookie node (EFR32MG12, CEI-UPM) | 3 | 1 border router, 1+ distance node, 1 siren node |
+| Distance sensor | 1 per sensing node | **VL53L0X / VL53L1X** (Time-of-Flight, I2C), or HC-SR04P (3.3 V ultrasonic) as alternative |
+| Buzzer or LED | 1 | Siren actuator, driven from a GPIO |
+| Optional: PIR (e.g. AM312), tamper switch | any | Cross-validation and enclosure tamper |
+| Host | 1 | PC (Ubuntu) or Raspberry Pi running Mosquitto and the gateway |
+| USB cables | | Border router to host, flashing, serial console | 
