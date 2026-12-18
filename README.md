@@ -81,3 +81,11 @@ raw distance -> filter -> features -> node state machine -> gateway fusion -> co
 | Optional: PIR (e.g. AM312), tamper switch | any | Cross-validation and enclosure tamper |
 | Host | 1 | PC (Ubuntu) or Raspberry Pi running Mosquitto and the gateway |
 | USB cables | | Border router to host, flashing, serial console | 
+
+## Sensors and actuators:
+
+- giroscope from cookie node
+- tof sensor: VL53L5CX-SATEL fto mesure distance in a corridor --> detection of an intruder
+- buzzer simulating an alarm
+
+
